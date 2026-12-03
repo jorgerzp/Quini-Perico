@@ -584,7 +584,7 @@ export default function BoletoView({
     setModalStatsData(null);
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000);
+    const timeoutId = setTimeout(() => controller.abort(), 20000);
 
     try {
       const res = await fetch(
@@ -601,9 +601,9 @@ export default function BoletoView({
       clearTimeout(timeoutId);
       console.error("Error al cargar estadísticas:", err);
       if (err.name === "AbortError") {
-        setModalStatsError("La consulta tardó más de 5 segundos. Pulsa en 'Reintentar' para obtener los datos.");
+        setModalStatsError("La consulta tardó demasiado. Pulsa en 'Reintentar' para obtener los datos.");
       } else {
-        setModalStatsError(err.message || "Error al conectar con API-Sports V3.");
+        setModalStatsError(err.message || "Error al conectar con el servidor de estadísticas.");
       }
     } finally {
       setCargandoStatsKey(null);

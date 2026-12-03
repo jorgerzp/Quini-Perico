@@ -57,10 +57,10 @@ export default function EstadisticasModal({ datos, cargando, error, onClose, onR
           <div className="py-16 text-center space-y-3">
             <div className="w-10 h-10 border-3 border-stone-800 border-t-transparent rounded-full animate-spin mx-auto" />
             <p className="text-sm font-semibold text-stone-600">
-              Cargando estadísticas oficiales desde API-Sports...
+              Cargando estadísticas oficiales en tiempo real...
             </p>
             <p className="text-xs text-stone-400">
-              Consultando IDs, historial cara a cara y rachas de ambos equipos
+              Consultando los últimos 3 resultados y enfrentamientos directos de ambos equipos
             </p>
           </div>
         )}
@@ -198,6 +198,11 @@ export default function EstadisticasModal({ datos, cargando, error, onClose, onR
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <span className="text-base shrink-0">{r.icono}</span>
+                          {r.fechaFormateada && (
+                            <span className="text-[11px] font-mono text-stone-500 shrink-0 w-20">
+                              {r.fechaFormateada}
+                            </span>
+                          )}
                           <span className="text-xs font-bold truncate">
                             {r.resultadoTexto}
                           </span>
@@ -265,6 +270,11 @@ export default function EstadisticasModal({ datos, cargando, error, onClose, onR
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <span className="text-base shrink-0">{r.icono}</span>
+                          {r.fechaFormateada && (
+                            <span className="text-[11px] font-mono text-stone-500 shrink-0 w-20">
+                              {r.fechaFormateada}
+                            </span>
+                          )}
                           <span className="text-xs font-bold truncate">
                             {r.resultadoTexto}
                           </span>
@@ -296,7 +306,7 @@ export default function EstadisticasModal({ datos, cargando, error, onClose, onR
         {/* Pie del Modal */}
         <div className="pt-4 border-t border-stone-200/60 flex items-center justify-between">
           <span className="text-[11px] text-stone-400 font-medium">
-            Fuente oficial: API-Sports Football V3
+            {datos?.fuente || "Datos oficiales en tiempo real"}
           </span>
           <button
             type="button"
