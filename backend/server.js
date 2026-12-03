@@ -123,13 +123,19 @@ const NOMBRES_MESES_ES = [
   "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
 ];
 
-// Función para identificar exclusivamente el mes activo correspondiente al mes actual en curso
+// Función para identificar exclusivamente el mes activo correspondiente al mes actual en curso (hora oficial España)
 function obtenerMesActualDePagos(mesesActivos) {
   if (!mesesActivos || mesesActivos.length === 0) return null;
 
-  const now = new Date();
-  const nombreMesActual = NOMBRES_MESES_ES[now.getMonth()]; // ej: "octubre"
-  const anioActual = String(now.getFullYear()); // ej: "2026"
+  // Usar zona horaria Europe/Madrid para que el cambio al día 1 de mes sea exacto en España
+  const partes = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Madrid",
+    year: "numeric",
+    month: "numeric",
+  }).formatToParts(new Date());
+  const mesNum = parseInt(partes.find((p) => p.type === "month")?.value || "1", 10);
+  const anioActual = partes.find((p) => p.type === "year")?.value || String(new Date().getFullYear());
+  const nombreMesActual = NOMBRES_MESES_ES[mesNum - 1] || NOMBRES_MESES_ES[new Date().getMonth()];
 
   const normalize = (str) =>
     (str || "")
@@ -145,10 +151,12 @@ function obtenerMesActualDePagos(mesesActivos) {
   });
   if (coincideMesYAnio) return coincideMesYAnio;
 
-  // 2. Prioridad: mes activo que contenga el nombre del mes actual
+  // 2. Prioridad: mes activo que contenga el nombre del mes actual (sin pertenecer a otro año distinto)
   const coincideMes = mesesActivos.find((m) => {
     const txt = normalize(m.mes);
-    return txt.includes(nombreMesActual);
+    const matchAnio = txt.match(/\b20\d{2}\b/);
+    const esOtroAnio = matchAnio && matchAnio[0] !== anioActual;
+    return txt.includes(nombreMesActual) && !esOtroAnio;
   });
   if (coincideMes) return coincideMes;
 
@@ -945,6 +953,19 @@ app.post("/api/jugadas", async (req, res) => {
       jornada = await prisma.jornada.create({ data: { numero: 1, activa: true } });
     }
 
+    // Validar primero si el usuario está al corriente de pago del mes correspondiente (Jorge está exento)
+    const esSuperadmin = usuario.nombre === "Jorge" || usuario.rol === "superadmin";
+    if (!esSuperadmin) {
+      const estadoPagos = await getEstadoPagosUsuario(usuario.id, false);
+      if (!estadoPagos.haPagadoMes) {
+        return res.status(403).json({
+          error: `No has abonado la cuota de ${estadoPagos.mesPendienteTexto}. Debes abonar el mes correspondiente para poder realizar tu apuesta.`,
+          noPagado: true,
+          mesesPendientes: estadoPagos.mesesPendientes,
+        });
+      }
+    }
+
     // Guardar o actualizar la jugada del usuario para esta jornada
     const serializado = JSON.stringify(datosPronosticos);
 
@@ -1005,19 +1026,6 @@ app.post("/api/jugadas", async (req, res) => {
       return res.status(400).json({
         error: `Ya has registrado tu apuesta para la Jornada ${jornada.numero}. No es posible volver a sellar.`,
       });
-    }
-
-    // Validar si el usuario está al corriente de pago de los meses activos (Jorge está exento)
-    const esSuperadmin = usuario.nombre === "Jorge" || usuario.rol === "superadmin";
-    if (!esSuperadmin) {
-      const estadoPagos = await getEstadoPagosUsuario(usuario.id, false);
-      if (!estadoPagos.haPagadoMes) {
-        return res.status(403).json({
-          error: `No has abonado la cuota de ${estadoPagos.mesPendienteTexto}. Debes abonar el mes correspondiente para poder realizar tu apuesta.`,
-          noPagado: true,
-          mesesPendientes: estadoPagos.mesesPendientes,
-        });
-      }
     }
 
 

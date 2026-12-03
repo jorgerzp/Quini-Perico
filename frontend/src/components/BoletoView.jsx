@@ -23,6 +23,7 @@ export default function BoletoView({
   numeroJornada = 7,
   onIrAdmin,
   onIrResultados,
+  onIrPagos,
 }) {
   const [predictions, setPredictions] = useState(emptyPredictions);
   const [submitting, setSubmitting] = useState(false);
@@ -373,6 +374,52 @@ export default function BoletoView({
             })}
           </section>
         )}
+      </div>
+    );
+  }
+
+  // SI EL USUARIO NO HA PAGADO EL MES ACTUAL EN CURSO: BLOQUEAR ACCESO AL BOLETO POR COMPLETO
+  if (tienePagoPendiente) {
+    return (
+      <div className="max-w-2xl mx-auto py-12 sm:py-20 animate-in fade-in duration-300">
+        <section className="bg-amber-950/90 backdrop-blur-xl border border-amber-500/50 shadow-[0_12px_36px_rgba(245,158,11,0.25)] rounded-3xl p-8 sm:p-14 text-center space-y-6 text-white">
+          <div className="w-16 h-16 rounded-full bg-amber-500/20 border border-amber-400/40 mx-auto flex items-center justify-center shadow-lg">
+            <svg className="w-8 h-8 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+
+          <div>
+            <span className="text-xs font-semibold tracking-widest text-amber-300 uppercase block mb-2 font-mono">
+              JORNADA {numeroJornada} · CUOTA MENSUAL PENDIENTE
+            </span>
+            <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tighter text-white">
+              Debes abonar {mesPendienteTexto}
+            </h2>
+            <p className="text-sm sm:text-base text-stone-200 font-medium mt-4 leading-relaxed max-w-md mx-auto">
+              Para poder realizar y sellar tu apuesta de la Jornada {numeroJornada}, debes estar al corriente de pago de{" "}
+              <strong className="text-amber-300 font-semibold">{mesPendienteTexto}</strong>.
+              <br />
+              Realiza el Bizum a Jorge para que valide tu pago y se desbloquee tu boleto automáticamente.
+            </p>
+          </div>
+
+          {onIrPagos && (
+            <div className="pt-2 flex justify-center">
+              <button
+                type="button"
+                id="btn-ir-pagos-bloqueo"
+                onClick={onIrPagos}
+                className="bg-amber-500 hover:bg-amber-400 text-stone-950 text-sm font-bold tracking-tight rounded-full py-3.5 px-8 shadow-lg transition-all cursor-pointer flex items-center gap-2"
+              >
+                <span>Ver Estado de Pagos</span>
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </button>
+            </div>
+          )}
+        </section>
       </div>
     );
   }

@@ -364,6 +364,7 @@ export default function App() {
             numeroJornada={numeroJornada}
             onIrAdmin={() => setSeccionActiva("admin")}
             onIrResultados={() => setSeccionActiva("resultados")}
+            onIrPagos={() => setSeccionActiva("pagos")}
             onJugadaConfirmada={() => {
               cargarUsuarios();
               cargarClasificacion();
